@@ -34,6 +34,11 @@ public class TripController {
     return tripService.getTripById(id);
   }
 
+  @GetMapping("/featured")
+  public List<TripResponse> getFeaturedTrips(){
+    return tripService.getFeaturedTrips();
+  };
+
   @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
   public CreateTripResponse createTrip(@RequestPart CreateTripRequest request,  @RequestPart(value = "images", required = false) List<MultipartFile> images) {
     return tripService.createTrip(request, images);
@@ -49,5 +54,4 @@ public class TripController {
   public void deleteTrip(@PathVariable Long id) {
     tripService.deleteTrip(id);
   }
-
 }

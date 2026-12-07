@@ -10,4 +10,6 @@ public interface TripRepository extends JpaRepository<Trip, Long> {
   List<Trip> findByCreatorId(Long creatorId);
 
   List<Trip> findByCreatorIdAndStatus(Long creatorId, TripStatus status);
+
+  List<Trip> findTop5ByStatusOrderByCreatedAtDesc(TripStatus status);
 }
