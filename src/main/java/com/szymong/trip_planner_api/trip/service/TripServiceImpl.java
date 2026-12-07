@@ -151,6 +151,10 @@ public class TripServiceImpl implements TripService {
     }
   }
 
+  public List<TripResponse> getFeaturedTrips(){
+     return tripRepository.findTop5ByStatusOrderByCreatedAtDesc(TripStatus.COMPLETED).stream().map(tripMapper::mapToResponse).toList();
+  };
+
   private boolean hasImages(List<MultipartFile> images) {
     return images != null && images.stream().anyMatch(image -> image != null && !image.isEmpty());
   }

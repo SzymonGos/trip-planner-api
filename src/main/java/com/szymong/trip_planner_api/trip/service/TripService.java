@@ -22,5 +22,6 @@ public interface TripService {
 
   void deleteTrip(Long id);
 
+  List<TripResponse> getFeaturedTrips();
 
 }
