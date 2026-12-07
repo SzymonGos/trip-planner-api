@@ -32,6 +32,14 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.mockito.Mockito.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.test.web.servlet.ResultActions;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+
+import static org.hamcrest.Matchers.hasSize;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -191,6 +199,26 @@ class TripControllerIT {
     entityManager.flush();
 
     return user;
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {0, 3, 6})
+  void shouldReturnUpToFiveFeaturedTripsWithoutAuthentication(int completedCount)
+          throws Exception {
+    if (completedCount > 0) {
+      User creator = createUser();
+
+      for (int i = 0; i < completedCount; i++) {
+        entityManager.persist(createTrip(creator));
+      }
+
+      entityManager.flush();
+      entityManager.clear();
+    }
+
+    mockMvc.perform(get("/api/trips/featured"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$", hasSize(Math.min(completedCount, 5))));
   }
 
   private Trip createTrip(User user) {

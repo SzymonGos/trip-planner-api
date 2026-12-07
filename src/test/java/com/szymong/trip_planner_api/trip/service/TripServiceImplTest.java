@@ -296,4 +296,37 @@ class TripServiceImplTest {
     verify(eventPublisher).publishEvent(eventCaptor.capture());
     assertThat(eventCaptor.getValue()).isNotNull();
   }
+
+  @Test
+  void getFeaturedTrips_shouldMapAllThreeTripsInRepositoryOrder() {
+    Trip first = new Trip();
+    Trip second = new Trip();
+    Trip third = new Trip();
+
+    TripResponse firstResponse = mock(TripResponse.class);
+    TripResponse secondResponse = mock(TripResponse.class);
+    TripResponse thirdResponse = mock(TripResponse.class);
+
+    when(tripRepository.findTop5ByStatusOrderByCreatedAtDesc(TripStatus.COMPLETED))
+            .thenReturn(List.of(first, second, third));
+    when(tripMapper.mapToResponse(first)).thenReturn(firstResponse);
+    when(tripMapper.mapToResponse(second)).thenReturn(secondResponse);
+    when(tripMapper.mapToResponse(third)).thenReturn(thirdResponse);
+
+    List<TripResponse> result = tripService.getFeaturedTrips();
+
+    assertThat(result).containsExactly(firstResponse, secondResponse, thirdResponse);
+    verify(tripRepository).findTop5ByStatusOrderByCreatedAtDesc(TripStatus.COMPLETED);
+  }
+
+  @Test
+  void getFeaturedTrips_shouldReturnEmptyListWhenRepositoryReturnsNoTrips() {
+    when(tripRepository.findTop5ByStatusOrderByCreatedAtDesc(TripStatus.COMPLETED))
+            .thenReturn(List.of());
+
+    List<TripResponse> result = tripService.getFeaturedTrips();
+
+    assertThat(result).isEmpty();
+    verifyNoInteractions(tripMapper);
+  }
 }
